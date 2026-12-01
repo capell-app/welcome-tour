@@ -2,15 +2,13 @@
 
 declare(strict_types=1);
 
+use Capell\ScreenshotFixtures\FixtureState;
 use Capell\WelcomeTour\Actions\PrepareWelcomeTourScreenshotAction;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Route;
 
-$screenshotApplication = getenv('CAPELL_SCREENSHOT_APP_PATH');
-$disposable = app()->environment(['local', 'testing'])
-    && getenv('CAPELL_SCREENSHOT_FIXTURE') === 'record-state'
-    && is_string($screenshotApplication)
-    && realpath($screenshotApplication) === realpath(base_path());
+// FixtureState is the capture checkout's own class; an installed copy of the package has none, so it stays closed.
+$disposable = class_exists(FixtureState::class) && FixtureState::isSelectedRecordStateApplication();
 
 if ($disposable) {
     config()->set('capell-welcome-tour.presentation_mode', false);

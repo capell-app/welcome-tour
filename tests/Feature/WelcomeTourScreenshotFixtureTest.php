@@ -91,6 +91,29 @@ it('refuses to prepare tour state outside an explicitly selected disposable appl
     }
 });
 
+it('leaves the tour configuration alone in a selected application that is not disposable', function (): void {
+    // The guard once compared the selected path with the base path and nothing more, so any checkout passed.
+    $application = sys_get_temp_dir() . '/capell-not-disposable-' . bin2hex(random_bytes(6));
+    mkdir($application, 0700);
+    $basePath = base_path();
+    $path = getenv('CAPELL_SCREENSHOT_APP_PATH');
+    config()->set('capell-welcome-tour.manifest_steps', []);
+    config()->set('capell-welcome-tour.presentation_mode', true);
+    putenv('CAPELL_SCREENSHOT_APP_PATH=' . $application);
+    app()->setBasePath((string) realpath($application));
+
+    try {
+        require __DIR__ . '/../../workbench/routes/screenshot-fixtures.php';
+    } finally {
+        app()->setBasePath($basePath);
+        rmdir($application);
+        putenv($path === false ? 'CAPELL_SCREENSHOT_APP_PATH' : 'CAPELL_SCREENSHOT_APP_PATH=' . $path);
+    }
+
+    expect(config('capell-welcome-tour.manifest_steps'))->toBe([])
+        ->and(config('capell-welcome-tour.presentation_mode'))->toBeTrue();
+});
+
 function welcomeTourScreenshotEditUrl(Model $user): string
 {
     $key = $user->getRouteKey();
