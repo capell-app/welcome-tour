@@ -62,7 +62,8 @@
         }, { once: true, signal: controller.signal });
     "
 >
-    @if ($tourIdToOpen)
+    @php($canSnooze = ! config('capell-welcome-tour.presentation_mode', false))
+    @if ($tourIdToOpen && ($canSnooze || ($isPreview ?? false)))
         <div
             class="flex flex-wrap items-center gap-3"
             role="status"
@@ -73,14 +74,16 @@
                     >{{ __('capell-welcome-tour::welcome_tour.preview_notice') }}</span
                 >
             @endif
-            <x-filament::button
-                type="button"
-                color="gray"
-                wire:click="snooze"
-                x-on:click="suppressDismiss = true; document.querySelector('.driver-popover-close-btn')?.click()"
-            >
-                {{ __('capell-welcome-tour::welcome_tour.snooze_tour') }}
-            </x-filament::button>
+            @if ($canSnooze)
+                <x-filament::button
+                    type="button"
+                    color="gray"
+                    wire:click="snooze"
+                    x-on:click="suppressDismiss = true; document.querySelector('.driver-popover-close-btn')?.click()"
+                >
+                    {{ __('capell-welcome-tour::welcome_tour.snooze_tour') }}
+                </x-filament::button>
+            @endif
         </div>
     @endif
 </div>

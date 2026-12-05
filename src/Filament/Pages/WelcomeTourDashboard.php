@@ -176,6 +176,9 @@ class WelcomeTourDashboard extends CapellDashboard
                 ->label(__('capell-welcome-tour::welcome_tour.snooze_tour'))
                 ->icon(Heroicon::OutlinedClock)
                 ->color('gray')
+                // Presentation mode keeps tour state in the session and restarts the
+                // tour every visit, so a snooze cannot be kept.
+                ->hidden(fn (): bool => (bool) config('capell-welcome-tour.presentation_mode', false))
                 ->action(fn (): null => $this->snoozeWelcomeTour()),
             Action::make('restartWelcomeTour')
                 ->label(__('capell-welcome-tour::welcome_tour.restart_tour'))
