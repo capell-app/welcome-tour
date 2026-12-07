@@ -50,6 +50,9 @@
             "checkClass": "Capell\\WelcomeTour\\Health\\WelcomeTourHealthCheck"
         }
     ],
+    "uninstall": {
+        "dataBehaviour": "keeps"
+    },
     "database": {
         "migrations": true,
         "settings": true,

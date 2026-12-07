@@ -11,6 +11,7 @@ use Capell\WelcomeTour\Actions\Users\SetUserWelcomeTourPreferenceAction;
 use Capell\WelcomeTour\Events\WelcomeTourCompleted;
 use Capell\WelcomeTour\Events\WelcomeTourStarted;
 use Capell\WelcomeTour\Support\ContextualWelcomeTourRegistry;
+use Capell\WelcomeTour\Support\WelcomeTourBrowserPath;
 use Capell\WelcomeTour\Support\WelcomeTourStepFactory;
 use Illuminate\Database\Eloquent\Model;
 use JibayMcs\FilamentTour\Tour\HasTour;
@@ -57,7 +58,7 @@ trait HasContextualWelcomeTour
 
         return [
             Tour::make($tourKey)
-                ->route('/' . trim(request()->path(), '/'))
+                ->route(WelcomeTourBrowserPath::for(request()->path()))
                 ->nextButtonLabel(__('capell-admin::button.next'))
                 ->previousButtonLabel(__('capell-admin::button.previous'))
                 ->doneButtonLabel(__('capell-admin::button.done'))

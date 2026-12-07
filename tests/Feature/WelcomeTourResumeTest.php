@@ -52,3 +52,24 @@ it('records only registered steps and snoozes without dismissing through Livewir
         ->and($state->dismissed)->toBeFalse()
         ->and(session()->has('capell_welcome_tour.active'))->toBeFalse();
 });
+
+it('gives the browser tour route the base path the app is served under', function (string $scriptName, string $expected): void {
+    // Catches: the tour never starting on an install served under a path prefix, such as the Demo at
+    // /versions/latest-full, because the widget compares an unprefixed route with window.location.pathname.
+    CapellAdmin::registerWelcomeTourStep('one', 'One', 'Copy', chapter: 'one', route: '/tour-test');
+    $originalRequest = $this->app->make('request');
+    try {
+        $this->app->instance('request', Request::create(
+            rtrim(dirname($scriptName), '/') . '/tour-test',
+            server: ['SCRIPT_NAME' => $scriptName, 'SCRIPT_FILENAME' => public_path('index.php')],
+        ));
+        $tours = (new WelcomeTourDashboard)->tours();
+        expect($tours)->toHaveCount(1)
+            ->and($tours[0]->getRoute())->toBe($expected);
+    } finally {
+        $this->app->instance('request', $originalRequest);
+    }
+})->with([
+    'served at the root' => ['/index.php', '/tour-test'],
+    'served under a prefix' => ['/versions/latest-full/index.php', '/versions/latest-full/tour-test'],
+]);

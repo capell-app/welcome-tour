@@ -19,6 +19,7 @@ use Capell\WelcomeTour\Actions\Users\SnoozeUserWelcomeTourAction;
 use Capell\WelcomeTour\Data\WelcomeTourUserStateData;
 use Capell\WelcomeTour\Events\WelcomeTourCompleted;
 use Capell\WelcomeTour\Events\WelcomeTourStarted;
+use Capell\WelcomeTour\Support\WelcomeTourBrowserPath;
 use Capell\WelcomeTour\Support\WelcomeTourStepFactory;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -91,7 +92,7 @@ class WelcomeTourDashboard extends CapellDashboard
             );
 
             return Tour::make(self::TOUR_KEY . '.' . $chapter->key)
-                ->route($chapter->route)
+                ->route(WelcomeTourBrowserPath::for($chapter->route))
                 ->alwaysShow()
                 ->nextButtonLabel(__('capell-admin::button.next'))
                 ->previousButtonLabel(__('capell-admin::button.previous'))
