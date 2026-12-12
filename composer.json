@@ -2,7 +2,7 @@
     "name": "capell-app/welcome-tour",
     "description": "Getting started checklist on the Capell admin dashboard that points new editors at their first setup jobs.",
     "type": "library",
-    "license": "proprietary",
+    "license": "MIT",
     "autoload": {
         "psr-4": {
             "Capell\\WelcomeTour\\": "src/"
@@ -25,8 +25,8 @@
     },
     "require": {
         "php": "^8.4",
-        "capell-app/admin": "^1.0.66",
-        "capell-app/core": "^1.0.87",
+        "capell-app/admin": "^1.0.92",
+        "capell-app/core": "^1.0.92",
         "jibaymcs/filament-tour": "^5.0",
         "laravel/framework": "^12.61.1|^13.12.0",
         "lorisleiva/laravel-actions": "^2.8",

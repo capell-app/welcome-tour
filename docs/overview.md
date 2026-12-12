@@ -27,7 +27,7 @@ Package installation must run both the package migration and its settings migrat
 - Turn the shared welcome tour on or off.
 - Edit each step's stable key, title, description, order, visibility, icon, and optional CSS selector.
 - Limit a step to particular roles or users created within a chosen number of days.
-- Use **Restart tour** from the dashboard to reset your own tour progress, or **Remind me later** to pause it until the following day.
+- Use **Restart tour** in the dashboard's **More actions** menu to reset your own tour progress, or **Remind me later** to pause it until the following day.
 
 ## Where to find it
 

@@ -19,12 +19,14 @@ use Capell\WelcomeTour\Actions\Users\SnoozeUserWelcomeTourAction;
 use Capell\WelcomeTour\Data\WelcomeTourUserStateData;
 use Capell\WelcomeTour\Events\WelcomeTourCompleted;
 use Capell\WelcomeTour\Events\WelcomeTourStarted;
+use Capell\WelcomeTour\Filament\Widgets\WelcomeTourChecklistFilamentWidget;
 use Capell\WelcomeTour\Support\WelcomeTourBrowserPath;
 use Capell\WelcomeTour\Support\WelcomeTourStepFactory;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
+use Filament\Widgets\Widget;
 use Illuminate\Database\Eloquent\Model;
 use JibayMcs\FilamentTour\Tour\HasTour;
 use JibayMcs\FilamentTour\Tour\Tour;
@@ -163,6 +165,17 @@ class WelcomeTourDashboard extends CapellDashboard
             ->send();
 
         return null;
+    }
+
+    /**
+     * The tour is how people get started, so its checklist leads everyone's dashboard here. The home dashboard leaves it for people to add.
+     *
+     * @return list<class-string<Widget>>
+     */
+    #[Override]
+    protected function pageDefaultWidgets(): array
+    {
+        return [WelcomeTourChecklistFilamentWidget::class];
     }
 
     /**

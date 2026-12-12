@@ -6,7 +6,9 @@ use Capell\Admin\Data\Schemas\UserSchemaContextData;
 use Capell\Admin\Enums\DashboardEnum;
 use Capell\Admin\Enums\UserSchemaHookEnum;
 use Capell\Admin\Facades\CapellAdmin;
+use Capell\Admin\Filament\Pages\CapellDashboard;
 use Capell\Admin\Filament\Plugin\CapellAdminPlugin;
+use Capell\Core\Models\Site;
 use Capell\Core\Support\Database\RuntimeSchemaState;
 use Capell\Tests\Fixtures\Models\User;
 use Capell\Tests\Support\FilamentNotificationTestSupport;
@@ -35,9 +37,12 @@ use Capell\WelcomeTour\Filament\Widgets\WelcomeTourChecklistFilamentWidget;
 use Capell\WelcomeTour\Livewire\WelcomeTourOrchestrator;
 use Capell\WelcomeTour\Settings\WelcomeTourSettings;
 use Capell\WelcomeTour\Support\ContextualWelcomeTourRegistry;
+use Capell\WelcomeTour\Support\WelcomeTourDashboardMenu;
 use Capell\WelcomeTour\Support\WelcomeTourStepContributor;
 use Capell\WelcomeTour\Support\WelcomeTourStepRegistrar;
 use Capell\WelcomeTour\Support\WelcomeTourUserResourceBridge;
+use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Facades\Filament;
 use Filament\Schemas\Schema;
 use Illuminate\Contracts\Session\Session;
@@ -68,12 +73,24 @@ it('registers its package view namespace', function (): void {
     expect(view()->make('capell-welcome-tour::livewire.welcome-tour-orchestrator'))->toBeInstanceOf(View::class);
 });
 
-it('renders a dashboard replay action with a stable tour target', function (): void {
-    $html = view('capell-welcome-tour::filament.actions.replay-tour')->render();
+it('puts Restart tour in the dashboard More actions menu with a stable tour target', function (): void {
+    Site::factory()->createOne();
 
-    expect($html)
-        ->toContain('data-tour-id="welcome-tour-dashboard"')
-        ->toContain('capell-welcome-tour::restart');
+    $component = Livewire::test(CapellDashboard::class)->assertActionVisible('restartWelcomeTour');
+    $dashboard = $component->instance();
+    throw_unless($dashboard instanceof CapellDashboard, LogicException::class);
+    // The home dashboard leads with New page, so the More actions menu is the one group in the header.
+    $header = array_values($dashboard->getCachedHeaderActions());
+    $groups = array_values(array_filter($header, static fn (Action|ActionGroup $action): bool => $action instanceof ActionGroup));
+    $menu = $groups[0] ?? null;
+    throw_unless($menu instanceof ActionGroup, LogicException::class, 'The dashboard header should hold a More actions menu.');
+    $restart = WelcomeTourDashboardMenu::action();
+
+    expect($groups)->toHaveCount(1)
+        ->and(array_keys($menu->getFlatActions()))->toContain('restartWelcomeTour')
+        ->and($restart->getExtraAttributes())->toMatchArray(['data-tour-id' => 'welcome-tour-dashboard'])
+        ->and($restart->getAlpineClickHandler())->toContain('capell-welcome-tour::restart')
+        ->and(Livewire::test(CapellDashboard::class)->html())->toContain('data-tour-id="welcome-tour-dashboard"');
 });
 
 it('cleans up keyboard dismissal listeners during Livewire navigation', function (): void {

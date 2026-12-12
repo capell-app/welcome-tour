@@ -15,6 +15,15 @@ use Illuminate\Support\Facades\Gate;
 use Livewire\Livewire;
 
 beforeEach(function (): void {
+    // The Pages list carries SEO Suite's Create with AI, which reads the AI Orchestrator
+    // settings every SEO Suite install migrates (SEO Suite requires AI Orchestrator).
+    $this->registerAndMigrateSettings(
+        [
+            '2026_05_10_190871_01_create_ai-orchestrator_settings',
+            '2026_09_04_213000_01_encrypt_ai_orchestrator_api_key',
+        ],
+        dirname(__DIR__, 3) . '/ai-orchestrator/database/settings',
+    );
     $this->actingAs(User::factory()->create());
     Gate::before(static fn (User $user, string $ability): ?bool => match ($ability) {
         'viewAny' => (bool) config('checklist-test.view', true),

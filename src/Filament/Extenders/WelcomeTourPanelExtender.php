@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Capell\WelcomeTour\Filament\Extenders;
 
 use Capell\Admin\Contracts\Extenders\AdminPanelExtender;
-use Capell\Admin\Filament\Pages\CapellDashboard;
 use Capell\Core\Facades\CapellCore;
 use Capell\WelcomeTour\Filament\Pages\WelcomeTourDashboard;
 use Capell\WelcomeTour\Providers\WelcomeTourServiceProvider;
@@ -29,15 +28,9 @@ final class WelcomeTourPanelExtender implements AdminPanelExtender
             $panel->plugin(FilamentTourPlugin::make()->onlyVisibleOnce(false));
         }
 
-        $panel
-            ->renderHook(
-                PanelsRenderHook::BODY_START,
-                fn (): string => Blade::render("@livewire('capell-welcome-tour.orchestrator')"),
-            )
-            ->renderHook(
-                PanelsRenderHook::PAGE_HEADER_ACTIONS_AFTER,
-                fn (): string => view('capell-welcome-tour::filament.actions.replay-tour')->render(),
-                CapellDashboard::class,
-            );
+        $panel->renderHook(
+            PanelsRenderHook::BODY_START,
+            fn (): string => Blade::render("@livewire('capell-welcome-tour.orchestrator')"),
+        );
     }
 }

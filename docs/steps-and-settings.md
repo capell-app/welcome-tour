@@ -130,7 +130,7 @@ Listen for these events to feed activation analytics:
 
 Welcome Tour stores dismissal in the host `users.dismissed_hints` column when that column exists. Hosts without that column use the package-owned `welcome_tour_user_states` table instead.
 
-The package table also records completed step keys and snooze state. When a user leaves part-way through the tour, the dashboard resumes at the first incomplete step. The dashboard header includes Remind me later and Restart tour actions for the current user.
+The package table also records completed step keys and snooze state. When a user leaves part-way through the tour, the dashboard resumes at the first incomplete step. The Welcome Tour dashboard header includes Remind me later and Restart tour actions for the current user, and the main dashboard's **More actions** menu includes Restart tour.
 
 ## Operator controls and developer authoring
 

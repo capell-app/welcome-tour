@@ -105,7 +105,7 @@ it('explains the first-run account-age restriction on the nested authoring field
     Assert::assertInstanceOf(TextInput::class, $accountAgeField);
 
     $translationKey = 'capell-welcome-tour::welcome_tour.step_user_created_within_days_helper';
-    $expectedHelperText = 'A positive value limits this step to users created within that many days. Leave empty for no limit; stored zero values are also unrestricted.';
+    $expectedHelperText = 'Limits this step to users created within this many days. Leave empty for no limit.';
 
     expect(__($translationKey))
         ->toBe($expectedHelperText)

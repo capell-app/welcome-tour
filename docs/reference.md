@@ -122,7 +122,6 @@ Welcome Tour is an **Available** Capell package in the **Capell Essentials** pro
 
 ### Blade views
 
-- `packages/welcome-tour/resources/views/filament/actions/replay-tour.blade.php`
 - `packages/welcome-tour/resources/views/filament/settings/controls.blade.php`
 - `packages/welcome-tour/resources/views/filament/widgets/welcome-tour-checklist.blade.php`
 - `packages/welcome-tour/resources/views/livewire/welcome-tour-orchestrator.blade.php`

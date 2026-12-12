@@ -5,10 +5,10 @@
         "default": {
             "source": {
                 "ref": "HEAD",
-                "commit": "ac9cd8d8dd3882bd034db7b18b54741482847e94",
+                "commit": "86030538ae55348853d6d1c66f02261ef2f575dd",
                 "providers": {
                     "Providers/MigrationMetadataServiceProvider.php": "f3a93d71b3ad0fcdadf1fd5e2f1daf151cb9529b5b53e32c7ba58d794155e768",
-                    "Providers/WelcomeTourServiceProvider.php": "15617707261cdbafab23ca5583d0cb80190de54befcd841fb5b27851bc4f12d7"
+                    "Providers/WelcomeTourServiceProvider.php": "1cf260effe417d7a9617d35c77d17d22af23d5cab2f2cf716d4603c0ed66afb0"
                 },
                 "configure": null
             },
@@ -204,6 +204,14 @@
                     ]
                 },
                 "registries": {
+                    "Capell\\Admin\\Support\\AdminZoneRegistry": {
+                        "contributions": {
+                            "admin.dashboard.more.actions:capell-welcome-tour.dashboard.restart": [
+                                "Capell\\Admin\\Data\\AdminZoneContributionData",
+                                []
+                            ]
+                        }
+                    },
                     "Capell\\Admin\\Support\\Dashboard\\DashboardFilamentWidgetRegistry": {
                         "items": {
                             "main:Capell\\WelcomeTour\\Filament\\Widgets\\WelcomeTourChecklistFilamentWidget": "Capell\\WelcomeTour\\Filament\\Widgets\\WelcomeTourChecklistFilamentWidget"
@@ -383,6 +391,14 @@
                     ]
                 },
                 "registries": {
+                    "Capell\\Admin\\Support\\AdminZoneRegistry": {
+                        "contributions": {
+                            "admin.dashboard.more.actions:capell-welcome-tour.dashboard.restart": [
+                                "Capell\\Admin\\Data\\AdminZoneContributionData",
+                                []
+                            ]
+                        }
+                    },
                     "Capell\\Core\\Support\\Migration\\MigrationRootRegistry": {
                         "roots": {
                             "capell-app/welcome-tour": [

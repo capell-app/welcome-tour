@@ -10,6 +10,7 @@ use Capell\Admin\Data\Extensions\ExtensionManagementSurfaceData;
 use Capell\Admin\Enums\DashboardEnum;
 use Capell\Admin\Enums\DashboardRegionEnum;
 use Capell\Admin\Facades\CapellAdmin;
+use Capell\Admin\Support\AdminZoneRegistry;
 use Capell\Core\Support\Packages\AbstractPackageServiceProvider;
 use Capell\Core\Support\Settings\SettingsGroupMetadata;
 use Capell\WelcomeTour\Filament\Extenders\WelcomeTourPanelExtender;
@@ -19,6 +20,7 @@ use Capell\WelcomeTour\Livewire\WelcomeTourOrchestrator;
 use Capell\WelcomeTour\Livewire\WelcomeTourSettingsControls;
 use Capell\WelcomeTour\Settings\WelcomeTourSettings;
 use Capell\WelcomeTour\Support\ContextualWelcomeTourRegistry;
+use Capell\WelcomeTour\Support\WelcomeTourDashboardMenu;
 use Capell\WelcomeTour\Support\WelcomeTourStepRegistrar;
 use Capell\WelcomeTour\Support\WelcomeTourUserResourceBridge;
 use Filament\Facades\Filament;
@@ -61,6 +63,8 @@ final class WelcomeTourServiceProvider extends AbstractPackageServiceProvider
         parent::registeringPackage();
 
         $this->app->singletonIf(ContextualWelcomeTourRegistry::class);
+        // Admin zones freeze when the admin runtime activates, so the menu entry registers as soon as the registry exists.
+        $this->callAfterResolving(AdminZoneRegistry::class, WelcomeTourDashboardMenu::register(...));
 
         // The panel consumes extenders before installed-package boot callbacks.
         // The extender itself checks installation when the panel consumes it.
