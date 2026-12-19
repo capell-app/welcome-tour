@@ -4,6 +4,14 @@ All notable changes to `capell-app/welcome-tour` will be documented in this file
 
 ## Unreleased
 
+### 2026-12-11
+
+- The Welcome tour dashboard now leads with the Getting started checklist.
+
+### 2026-12-09
+
+- Moved the dashboard Restart tour action into the dashboard's More actions menu.
+
 ### 2026-11-13
 
 - Corrected the README and admin guide: the tour does not start on its own and ships no default steps, so earlier mentions of default Sites, Pages and Media steps do not apply. Steps are added in the Welcome tour settings.
