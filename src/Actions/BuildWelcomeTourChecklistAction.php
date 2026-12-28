@@ -56,6 +56,7 @@ final class BuildWelcomeTourChecklistAction
             $item['resource_page'] = 'index';
             $item['label'] = $item['fallback_label'] ?? $item['label'] ?? '';
             $item['description'] = $item['fallback_description'] ?? $item['description'] ?? '';
+            $item['complete_when'] = $item['fallback_complete_when'] ?? $item['complete_when'] ?? '';
         }
 
         $key = $this->stringValue($item, 'key');
@@ -100,7 +101,7 @@ final class BuildWelcomeTourChecklistAction
             return $resolved->resolve($user, $item);
         }
 
-        $complete = $this->isComplete($this->stringValue($item, 'complete_when'));
+        $complete = $this->isComplete($this->stringValue($item, 'complete_when'), $user);
 
         return new WelcomeTourReadinessData(
             status: $complete
@@ -110,7 +111,7 @@ final class BuildWelcomeTourChecklistAction
         );
     }
 
-    private function isComplete(string $condition): bool
+    private function isComplete(string $condition, ?Model $user): bool
     {
         if ($condition === '') {
             return false;
@@ -126,6 +127,7 @@ final class BuildWelcomeTourChecklistAction
             'non-default-theme' => WelcomeTourSchema::hasTable(TableName::resolve('themes'))
                 && DB::table(TableName::resolve('themes'))->where('default', false)->where('status', true)->exists(),
             'site-saved' => resolve(WelcomeTourSetupSignals::class)->siteSaved(),
+            'page-created' => $user instanceof Model && resolve(WelcomeTourSetupSignals::class)->pageCreatedBy($user),
             'extension-installed' => resolve(WelcomeTourSetupSignals::class)->extensionInstalledAfterSetup(),
             default => false,
         };

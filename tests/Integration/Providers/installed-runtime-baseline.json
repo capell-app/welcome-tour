@@ -38,8 +38,9 @@
                                 "resource": "Capell\\Admin\\Filament\\Resources\\Sites\\SiteResource"
                             },
                             {
-                                "complete_when": "table-has-rows:pages",
+                                "complete_when": "page-created",
                                 "description": "capell-welcome-tour::welcome_tour.checklist_create_page_description",
+                                "fallback_complete_when": "table-has-rows:pages",
                                 "fallback_description": "capell-welcome-tour::welcome_tour.checklist_manage_pages_description",
                                 "fallback_label": "capell-welcome-tour::welcome_tour.checklist_manage_pages",
                                 "key": "create-page",
@@ -81,6 +82,7 @@
                     "capell-welcome-tour.checklist.1",
                     "capell-welcome-tour.checklist.1.complete_when",
                     "capell-welcome-tour.checklist.1.description",
+                    "capell-welcome-tour.checklist.1.fallback_complete_when",
                     "capell-welcome-tour.checklist.1.fallback_description",
                     "capell-welcome-tour.checklist.1.fallback_label",
                     "capell-welcome-tour.checklist.1.key",
@@ -317,8 +319,9 @@
                                 "resource": "Capell\\Admin\\Filament\\Resources\\Sites\\SiteResource"
                             },
                             {
-                                "complete_when": "table-has-rows:pages",
+                                "complete_when": "page-created",
                                 "description": "capell-welcome-tour::welcome_tour.checklist_create_page_description",
+                                "fallback_complete_when": "table-has-rows:pages",
                                 "fallback_description": "capell-welcome-tour::welcome_tour.checklist_manage_pages_description",
                                 "fallback_label": "capell-welcome-tour::welcome_tour.checklist_manage_pages",
                                 "key": "create-page",
@@ -360,6 +363,7 @@
                     "capell-welcome-tour.checklist.1",
                     "capell-welcome-tour.checklist.1.complete_when",
                     "capell-welcome-tour.checklist.1.description",
+                    "capell-welcome-tour.checklist.1.fallback_complete_when",
                     "capell-welcome-tour.checklist.1.fallback_description",
                     "capell-welcome-tour.checklist.1.fallback_label",
                     "capell-welcome-tour.checklist.1.key",

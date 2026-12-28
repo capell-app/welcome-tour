@@ -75,6 +75,7 @@ it('registers its package view namespace', function (): void {
 
 it('puts Restart tour in the dashboard More actions menu with a stable tour target', function (): void {
     Site::factory()->createOne();
+    CapellAdmin::registerWelcomeTourStep('one', 'One', 'Copy', chapter: 'one', route: '/admin');
 
     $component = Livewire::test(CapellDashboard::class)->assertActionVisible('restartWelcomeTour');
     $dashboard = $component->instance();
@@ -91,6 +92,12 @@ it('puts Restart tour in the dashboard More actions menu with a stable tour targ
         ->and($restart->getExtraAttributes())->toMatchArray(['data-tour-id' => 'welcome-tour-dashboard'])
         ->and($restart->getAlpineClickHandler())->toContain('capell-welcome-tour::restart')
         ->and(Livewire::test(CapellDashboard::class)->html())->toContain('data-tour-id="welcome-tour-dashboard"');
+});
+
+it('offers no tour on the dashboard while there are no steps to show', function (): void {
+    Site::factory()->createOne();
+
+    Livewire::test(CapellDashboard::class)->assertActionDoesNotExist('restartWelcomeTour');
 });
 
 it('cleans up keyboard dismissal listeners during Livewire navigation', function (): void {

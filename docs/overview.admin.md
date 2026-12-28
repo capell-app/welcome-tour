@@ -32,6 +32,6 @@ Go to **Welcome tour** in the admin settings. Open the dashboard to use the tour
 - Progress, dismissal, and snooze state are per user. Completing the tour dismisses it for that user; **Restart tour** clears that state and starts it again on the next dashboard load.
 - **Remind me later** snoozes only the current user's dashboard tour for 24 hours. Disabling the shared setting prevents every user from seeing it, even if their own preference is enabled.
 - A user can change their own tour state from the dashboard. Only a global admin can change another user's state through the user edit form.
-- Checklist completion is installation-wide: it checks whether the Sites and Pages tables contain any rows and whether a non-default theme is enabled. It is not scoped to the current user or assigned site.
+- The page job is done once the person looking at the checklist has created a page. The other jobs are installation-wide: a saved site, an enabled non-default theme and an added extension count for everyone, whichever site they are assigned to.
 - A deliberately empty list of shared tour steps stays empty; the package does not fill it with steps of its own. Contextual tours come from package configuration or extension contributions, rather than this settings form, and none are configured by default.
 - Diagnostics checks the dashboard integration, settings, checklist contribution, and per-user state storage.

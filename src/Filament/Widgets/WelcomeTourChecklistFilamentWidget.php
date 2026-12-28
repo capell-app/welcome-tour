@@ -51,16 +51,27 @@ final class WelcomeTourChecklistFilamentWidget extends Widget implements CapellF
         return '^1.0';
     }
 
+    /** Whether there is a list to show this person: one they have not hidden, with a step left that they can do. */
     #[Override]
     public static function canView(): bool
     {
-        return config('capell-welcome-tour.enabled', true) === true && self::canViewCheck();
+        return self::mayUse() && self::isWanted() && ((bool) session()->get('capell_welcome_tour.show_checklist', false) || self::hasStepsLeft());
+    }
+
+    /**
+     * Filament asks canView() again on every click. A list that is on the screen keeps answering after its last step
+     * is ticked, so the step can be opened again; who may use it is still checked each time.
+     */
+    #[Override]
+    public function bootCanAuthorizeAccess(): void
+    {
+        abort_unless(self::mayUse(), 403);
     }
 
     public function mount(): void
     {
         $this->returnPath = $this->returnPathFromReferer()
-            ?? '/' . trim(AdminPanelEntrypoint::path(), '/');
+            ?? '/' . trim(AdminPanelEntrypoint::panelPath(), '/');
 
         if (! $this->shouldSendWelcomeNotification()) {
             return;
@@ -127,7 +138,7 @@ final class WelcomeTourChecklistFilamentWidget extends Widget implements CapellF
         $user = auth()->user();
         $destination = $this->returnPath !== ''
             ? $this->returnPath
-            : '/' . AdminPanelEntrypoint::path();
+            : '/' . AdminPanelEntrypoint::panelPath();
 
         if ($user instanceof Model) {
             RestartWelcomeTourProgressAction::run($user);
@@ -148,17 +159,7 @@ final class WelcomeTourChecklistFilamentWidget extends Widget implements CapellF
 
     public function shouldShowChecklist(): bool
     {
-        if ((bool) session()->get('capell_welcome_tour.show_checklist', false)) {
-            return true;
-        }
-
-        $user = auth()->user();
-
-        if (! $user instanceof Model) {
-            return ! (bool) session()->get('capell_welcome_tour.checklist_dismissed', false);
-        }
-
-        return ! GetUserWelcomeTourStateAction::run($user)->checklistDismissed;
+        return self::isWanted();
     }
 
     public function dismissChecklist(): void
@@ -185,6 +186,42 @@ final class WelcomeTourChecklistFilamentWidget extends Widget implements CapellF
 
         SetWelcomeTourChecklistItemCompletionAction::run($user, $itemKey, $completed);
         unset($this->items);
+    }
+
+    /** The extension is on and the person holds a role the list is for. */
+    private static function mayUse(): bool
+    {
+        return config('capell-welcome-tour.enabled', true) === true && self::canViewCheck();
+    }
+
+    /** The person has not hidden the list, or has asked for the tour again since. */
+    private static function isWanted(): bool
+    {
+        if ((bool) session()->get('capell_welcome_tour.show_checklist', false)) {
+            return true;
+        }
+
+        $user = auth()->user();
+
+        if (! $user instanceof Model) {
+            return ! (bool) session()->get('capell_welcome_tour.checklist_dismissed', false);
+        }
+
+        return ! GetUserWelcomeTourStateAction::run($user)->checklistDismissed;
+    }
+
+    /** Asked several times while one dashboard is drawn, so the answer is kept until a step is ticked. */
+    private static function hasStepsLeft(): bool
+    {
+        $user = auth()->user();
+        $user = $user instanceof Model ? $user : null;
+
+        $ticked = $user instanceof Model ? GetUserWelcomeTourStateAction::run($user)->completedChecklistItemKeys : [];
+
+        return once(static fn (): bool => array_any(
+            BuildWelcomeTourChecklistAction::run($user),
+            static fn (WelcomeTourChecklistItemData $item): bool => ! $item->complete && ! in_array($item->key, $ticked, true),
+        ));
     }
 
     private function returnPathFromReferer(): ?string

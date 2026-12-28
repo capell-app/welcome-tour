@@ -6,6 +6,7 @@ namespace Capell\WelcomeTour\Health;
 
 use Capell\Core\Contracts\Extensions\ChecksExtensionHealth;
 use Capell\Core\Data\Diagnostics\DoctorCheckResultData;
+use Capell\Core\Enums\Install\InstallMode;
 use Capell\Core\Support\Settings\SettingsSchemaRegistry;
 use Capell\WelcomeTour\Filament\Extenders\WelcomeTourPanelExtender;
 use Capell\WelcomeTour\Filament\Pages\WelcomeTourDashboard;
@@ -130,6 +131,11 @@ final class WelcomeTourHealthCheck implements ChecksExtensionHealth
 
     public function isDashboardRegistered(): bool
     {
+        // A panel of the application's own keeps its own dashboard, so there is nothing to register there.
+        if (InstallMode::isEmbedded()) {
+            return true;
+        }
+
         try {
             $panel = Panel::make()->id('welcome-tour-health');
             resolve(WelcomeTourPanelExtender::class)->extend($panel);

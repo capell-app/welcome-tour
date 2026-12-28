@@ -112,7 +112,12 @@ The dashboard checklist is configured through `capell-welcome-tour.checklist`. S
 - `table-exists:{table}`
 - `table-has-rows:{table}`
 - `site-saved`: a signed-in person has saved a site. The installer creates the site without one, so a fresh install starts incomplete.
+- `page-created`: the person looking at the list has created a page. Pages from the installer or a colleague do not count; a page they have since put in the bin does.
 - `extension-installed`: an extension beyond the installer's defaults was enabled after the installation finished.
+
+An item with `resource_page` set to `create` may carry `fallback_label`, `fallback_description` and `fallback_complete_when` for people who can open the resource but not create in it.
+
+The list stands first on the dashboard while the person has a step left, and is not offered to someone who has done or hidden it, or who can open none of its resources.
 
 Checklist items are admin-only dashboard data and do not affect public frontend output.
 

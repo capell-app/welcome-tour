@@ -118,7 +118,7 @@ class WelcomeTourDashboard extends CapellDashboard
             ->success()
             ->send();
 
-        $this->redirect('/' . trim(AdminPanelEntrypoint::path(), '/'));
+        $this->redirect('/' . trim(AdminPanelEntrypoint::panelPath(), '/'));
 
         return null;
     }
@@ -168,7 +168,7 @@ class WelcomeTourDashboard extends CapellDashboard
     }
 
     /**
-     * The tour is how people get started, so its checklist leads everyone's dashboard here. The home dashboard leaves it for people to add.
+     * The tour is how people get started, so its checklist leads everyone's dashboard here, also while a site is being set up.
      *
      * @return list<class-string<Widget>>
      */

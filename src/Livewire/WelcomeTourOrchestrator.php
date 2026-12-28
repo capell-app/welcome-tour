@@ -106,7 +106,7 @@ final class WelcomeTourOrchestrator extends Component
         session()->put('capell_welcome_tour.active', true);
         session()->put('capell_welcome_tour.show_checklist', true);
 
-        $this->redirect('/' . trim(AdminPanelEntrypoint::path(), '/'));
+        $this->redirect('/' . trim(AdminPanelEntrypoint::panelPath(), '/'));
     }
 
     #[On('capell-welcome-tour::record-step')]
@@ -149,7 +149,7 @@ final class WelcomeTourOrchestrator extends Component
             $this->pagePath = '/' . trim(request()->path(), '/');
         }
 
-        $dashboardPath = trim(AdminPanelEntrypoint::path(), '/');
+        $dashboardPath = trim(AdminPanelEntrypoint::panelPath(), '/');
         $isDashboardRequest = trim($this->pagePath, '/') === $dashboardPath;
 
         if ($user instanceof Model && ResolveWelcomeTourEnabledAction::run() && $isDashboardRequest && config('capell-welcome-tour.presentation_mode', false)) {

@@ -50,11 +50,11 @@ final class ResolveWelcomeTourDestinationAction
 
         try {
             if (is_subclass_of($surface, Resource::class)) {
-                return $this->path($surface::getUrl($page ?: 'index', isAbsolute: false, panel: 'admin'));
+                return $this->path($surface::getUrl($page ?: 'index', isAbsolute: false, panel: AdminPanelEntrypoint::panel()));
             }
 
             if (is_subclass_of($surface, Page::class)) {
-                return $this->path($surface::getUrl(isAbsolute: false, panel: 'admin'));
+                return $this->path($surface::getUrl(isAbsolute: false, panel: AdminPanelEntrypoint::panel()));
             }
         } catch (Throwable) {
             return null;
@@ -66,7 +66,7 @@ final class ResolveWelcomeTourDestinationAction
     private function configuredDestination(?string $destination): ?string
     {
         if ($destination === '@dashboard') {
-            $path = trim(AdminPanelEntrypoint::path(), '/');
+            $path = trim(AdminPanelEntrypoint::panelPath(), '/');
 
             return $path === '' ? '/' : '/' . $path;
         }

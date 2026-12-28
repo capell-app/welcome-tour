@@ -7,9 +7,11 @@ namespace Capell\WelcomeTour\Support;
 use Capell\Core\Enums\ExtensionStatusEnum;
 use Capell\Core\Facades\CapellCore;
 use Capell\Core\Models\CapellExtension;
+use Capell\Core\Models\Page;
 use Capell\Core\Models\Site;
 use Capell\Core\Support\Activity\ActivityLogCompat;
 use Capell\Core\Support\Packages\TrustedCorePackages;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * Setup signals a checklist item can complete on. Each one needs a person's action after the
@@ -31,6 +33,16 @@ final class WelcomeTourSetupSignals
             ->where('event', 'updated')
             ->whereNotNull('causer_id')
             ->exists();
+    }
+
+    /**
+     * This person has made a page themselves: the installer's pages, and a colleague's, do not count. A page they put
+     * in the bin or made in a workspace does, so the step stays done.
+     */
+    public function pageCreatedBy(Model $user): bool
+    {
+        return WelcomeTourSchema::hasTable((new Page)->getTable())
+            && Page::query()->withoutGlobalScopes()->where('created_by', $user->getKey())->exists();
     }
 
     /** An extension beyond the installer's defaults was enabled after the installation completed. */

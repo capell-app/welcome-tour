@@ -18,7 +18,7 @@
         ]
     },
     {
-        "claim": "Saving the site, a page appearing, a theme other than the default being switched on and a package being enabled after install each tick a job for you.",
+        "claim": "Saving the site, creating a page, a theme other than the default being switched on and a package being enabled after install each tick a job for you.",
         "evidence": [
             "config/capell-welcome-tour.php",
             "src/Actions/BuildWelcomeTourChecklistAction.php",

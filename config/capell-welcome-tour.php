@@ -33,7 +33,8 @@ return [
             'resource_page' => 'create',
             'fallback_label' => 'capell-welcome-tour::welcome_tour.checklist_manage_pages',
             'fallback_description' => 'capell-welcome-tour::welcome_tour.checklist_manage_pages_description',
-            'complete_when' => 'table-has-rows:pages',
+            'complete_when' => 'page-created',
+            'fallback_complete_when' => 'table-has-rows:pages',
         ],
         [
             'key' => 'pick-theme',

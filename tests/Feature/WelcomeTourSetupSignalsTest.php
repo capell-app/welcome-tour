@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Capell\Core\Enums\ExtensionStatusEnum;
 use Capell\Core\Models\CapellExtension;
+use Capell\Core\Models\Page;
 use Capell\Core\Models\Site;
 use Capell\WelcomeTour\Actions\BuildWelcomeTourChecklistAction;
 use Capell\WelcomeTour\Data\WelcomeTourChecklistItemData;
@@ -16,7 +17,7 @@ beforeEach(function (): void {
 
 function shippedChecklistItem(string $key): WelcomeTourChecklistItemData
 {
-    $item = collect(BuildWelcomeTourChecklistAction::run())->first(fn (WelcomeTourChecklistItemData $candidate): bool => $candidate->key === $key);
+    $item = collect(BuildWelcomeTourChecklistAction::run(auth()->user()))->first(fn (WelcomeTourChecklistItemData $candidate): bool => $candidate->key === $key);
 
     throw_unless($item instanceof WelcomeTourChecklistItemData, RuntimeException::class, "Expected the shipped [{$key}] checklist item.");
 
@@ -57,6 +58,24 @@ it('completes the site item once a signed-in person saves the site', function ()
     $site->update(['name' => 'Hartley Dental']);
 
     expect(shippedChecklistItem('create-site')->complete)->toBeTrue();
+});
+
+it('completes the page item only for the person who created a page', function (): void {
+    $author = $this->authenticatedUser();
+    $this->actingAsAdmin();
+    Page::factory()->create();
+    expect(shippedChecklistItem('create-page')->complete)->toBeTrue();
+
+    $this->actingAs($author);
+    expect(shippedChecklistItem('create-page')->complete)->toBeFalse();
+});
+
+it('keeps the page item done after the person puts their page in the bin', function (): void {
+    $page = Page::factory()->createOne();
+    $page->delete();
+
+    expect(Page::query()->whereKey($page->getKey())->exists())->toBeFalse()
+        ->and(shippedChecklistItem('create-page')->complete)->toBeTrue();
 });
 
 it('keeps the extend item open until an extension is added after the installation finished', function (): void {

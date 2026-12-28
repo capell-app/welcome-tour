@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Capell\WelcomeTour\Actions;
 
+use Capell\Core\Contracts\Permissions\UserAccess;
+use Capell\Core\Enums\Install\InstallMode;
 use Carbon\CarbonInterface;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
 use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
@@ -47,14 +50,18 @@ final class CanShowWelcomeTourStepAction
             return false;
         }
 
-        if (method_exists($user, 'hasRole')) {
+        $access = resolve(UserAccess::class);
+
+        if ($user instanceof Authenticatable && $access->managesRoles($user)) {
             try {
-                foreach ($roles as $role) {
-                    if ((bool) $user->hasRole($role)) {
-                        return true;
-                    }
+                if ($access->holdsAnyRole($user, $roles)) {
+                    return true;
                 }
             } catch (Throwable) {
+                return false;
+            }
+
+            if (InstallMode::isEmbedded()) {
                 return false;
             }
 

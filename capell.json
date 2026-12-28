@@ -163,7 +163,7 @@
             },
             {
                 "question": "Which jobs tick themselves?",
-                "answer": "Saving the site, a page appearing, a theme other than the default being switched on and a package being enabled after install. Anyone can also tick a job by hand."
+                "answer": "Saving the site, creating a page yourself, a theme other than the default being switched on and a package being enabled after install. Anyone can also tick a job by hand."
             }
         ],
         "screenshots": [

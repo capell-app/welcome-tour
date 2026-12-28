@@ -4,6 +4,10 @@ All notable changes to `capell-app/welcome-tour` will be documented in this file
 
 ## Unreleased
 
+- Getting started stands first on the dashboard until its steps are done or you hide it. It shows only to people who can do at least one of its steps, so an Author sees "Create your first page" and nothing about themes or extensions. This needs a Capell Core that puts the list first; with an earlier one it stays under **Add widget**.
+- "Create your first page" is done when you have created a page yourself. It was ticked from the start, because the installer creates pages.
+- "Take the tour" leaves the dashboard menu while there are no steps. Before, it only loaded the dashboard again.
+
 ### 2026-12-11
 
 - The Welcome tour dashboard now leads with the Getting started checklist.

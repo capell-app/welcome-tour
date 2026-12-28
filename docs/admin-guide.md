@@ -7,7 +7,7 @@ This guide is for owners and operators who set up the admin onboarding tour, and
 ### How to take the welcome tour as a new admin
 
 1. Sign in and open the admin dashboard.
-2. If the tour is on, the Getting started checklist shows across the top. The tour does not start by itself, and no steps ship ready-made: an administrator adds them in the Welcome tour settings.
+2. If the tour is on, the Getting started checklist shows across the top. It lists only the steps your role lets you do, and it goes once they are done or you choose **Hide checklist**. The tour does not start by itself, and no steps ship ready-made: an administrator adds them in the Welcome tour settings.
 3. Choose **Take the tour**, read each step, then move forward to the next one.
 4. If you would rather not do it now, choose **Remind me later** to pause it until tomorrow.
 

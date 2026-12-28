@@ -111,3 +111,13 @@ it('keeps retained user controls inactive until the configuration enables them',
         expect($bridge->supports($context))->toBeFalse();
     });
 });
+
+it("adds nothing to an application's own panel", function (): void {
+    config(['capell.install.mode' => 'embedded']);
+    $panel = Panel::make();
+
+    resolve(WelcomeTourPanelExtender::class)->extend($panel);
+
+    expect($panel->hasPlugin('filament-tour'))->toBeFalse()
+        ->and($panel->getPages())->toBe([]);
+});
