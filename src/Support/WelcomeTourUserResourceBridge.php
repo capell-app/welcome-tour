@@ -8,6 +8,7 @@ use Capell\Admin\Data\Schemas\UserSchemaContextData;
 use Capell\Admin\Enums\UserSchemaHookEnum;
 use Capell\Admin\Support\Bridges\AbstractUserResourceBridge;
 use Capell\Core\Facades\CapellCore;
+use Capell\WelcomeTour\Actions\ResolveWelcomeTourEnabledAction;
 use Capell\WelcomeTour\Actions\Users\CanShowWelcomeTourAction;
 use Capell\WelcomeTour\Actions\Users\SetUserWelcomeTourPreferenceAction;
 use Capell\WelcomeTour\Providers\WelcomeTourServiceProvider;
@@ -23,7 +24,8 @@ final class WelcomeTourUserResourceBridge extends AbstractUserResourceBridge
     public function supports(UserSchemaContextData $context): bool
     {
         return config('capell-welcome-tour.enabled', true) === true
-            && CapellCore::isPackageEnabled(WelcomeTourServiceProvider::$packageName);
+            && CapellCore::isPackageEnabled(WelcomeTourServiceProvider::$packageName)
+            && ResolveWelcomeTourEnabledAction::run();
     }
 
     /**
@@ -77,7 +79,13 @@ final class WelcomeTourUserResourceBridge extends AbstractUserResourceBridge
             return $data;
         }
 
-        SetUserWelcomeTourPreferenceAction::run($record, (bool) $data['welcome_tour_enabled']);
+        $enabled = (bool) $data['welcome_tour_enabled'];
+
+        // The switch is saved with every other field. Store it only when it was moved, so changing a name neither
+        // turns "Remind me later" into a dismissal nor stops someone who may not change another person's tour.
+        if ($enabled !== CanShowWelcomeTourAction::run($record)) {
+            SetUserWelcomeTourPreferenceAction::run($record, $enabled);
+        }
 
         unset($data['welcome_tour_enabled']);
 

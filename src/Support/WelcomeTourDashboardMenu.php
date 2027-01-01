@@ -11,6 +11,7 @@ use Capell\Admin\Filament\Pages\CapellDashboard;
 use Capell\Admin\Support\AdminZoneRegistry;
 use Capell\Core\Facades\CapellCore;
 use Capell\WelcomeTour\Actions\BuildWelcomeTourSummaryAction;
+use Capell\WelcomeTour\Actions\ResolveWelcomeTourEnabledAction;
 use Capell\WelcomeTour\Providers\WelcomeTourServiceProvider;
 use Filament\Actions\Action;
 use Filament\Support\Icons\Heroicon;
@@ -34,6 +35,7 @@ final class WelcomeTourDashboardMenu
             visibility: static fn (AdminZoneContextData $context): bool => $context->surface === CapellDashboard::class
                 && config('capell-welcome-tour.enabled', true) === true
                 && CapellCore::isPackageInstalled(WelcomeTourServiceProvider::$packageName)
+                && ResolveWelcomeTourEnabledAction::run()
                 // Without steps there is nothing to show, and the item would only load the dashboard again.
                 && BuildWelcomeTourSummaryAction::run()->chapters !== [],
             owner: WelcomeTourServiceProvider::$packageName,

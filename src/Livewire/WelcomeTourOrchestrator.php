@@ -15,6 +15,7 @@ use Capell\WelcomeTour\Actions\Users\RestartWelcomeTourProgressAction;
 use Capell\WelcomeTour\Actions\Users\SetUserWelcomeTourPreferenceAction;
 use Capell\WelcomeTour\Actions\Users\SnoozeUserWelcomeTourAction;
 use Capell\WelcomeTour\Data\WelcomeTourChapterData;
+use Capell\WelcomeTour\Events\WelcomeTourCompleted;
 use Capell\WelcomeTour\Support\WelcomeTourStateStoreResolver;
 use Filament\Notifications\Notification;
 use Illuminate\Contracts\View\View;
@@ -72,8 +73,14 @@ final class WelcomeTourOrchestrator extends Component
         );
 
         if ($remaining === []) {
+            $isPreview = resolve(WelcomeTourStateStoreResolver::class)->isPreview();
             SetUserWelcomeTourPreferenceAction::run($user, enabled: false, tourKey: self::TOUR_KEY);
             session()->forget(['capell_welcome_tour.active', 'capell_welcome_tour.preview_user', 'capell_welcome_tour.preview_state']);
+
+            // An administrator trying the tour out has not completed it.
+            if (! $isPreview) {
+                event(new WelcomeTourCompleted($user, self::TOUR_KEY));
+            }
 
             return;
         }

@@ -5,9 +5,11 @@ declare(strict_types=1);
 use Capell\Admin\Facades\CapellAdmin;
 use Capell\WelcomeTour\Actions\Users\GetUserWelcomeTourStateAction;
 use Capell\WelcomeTour\Actions\Users\RecordWelcomeTourStepAction;
+use Capell\WelcomeTour\Events\WelcomeTourCompleted;
 use Capell\WelcomeTour\Filament\Pages\WelcomeTourDashboard;
 use Capell\WelcomeTour\Livewire\WelcomeTourOrchestrator;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
 use Livewire\Livewire;
 
 beforeEach(function (): void {
@@ -73,3 +75,16 @@ it('gives the browser tour route the base path the app is served under', functio
     'served at the root' => ['/index.php', '/tour-test'],
     'served under a prefix' => ['/versions/latest-full/index.php', '/versions/latest-full/tour-test'],
 ]);
+
+/** Bug caught: people finished the tour and no listener was ever told. */
+it('announces that the tour is completed once its last chapter is done', function (): void {
+    Event::fake([WelcomeTourCompleted::class]);
+    CapellAdmin::registerWelcomeTourStep('one', 'One', 'Copy', sort: 10, chapter: 'first', route: '/tour-test');
+    CapellAdmin::registerWelcomeTourStep('two', 'Two', 'Copy', sort: 20, chapter: 'second', route: '/tour-next');
+
+    $tour = Livewire::test(WelcomeTourOrchestrator::class)->call('completeChapter', 'first');
+    Event::assertNotDispatched(WelcomeTourCompleted::class);
+
+    $tour->call('completeChapter', 'second');
+    Event::assertDispatchedTimes(WelcomeTourCompleted::class, 1);
+});

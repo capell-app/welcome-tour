@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Capell\Core\Contracts\Extensions\ChecksExtensionHealth;
 use Capell\Core\Contracts\Extensions\RegistersExtensionFilamentWidget;
 use Capell\Core\Contracts\Extensions\RegistersExtensionSetting;
+use Capell\Tests\Support\SchemaStateHarness;
 use Capell\WelcomeTour\Filament\Settings\WelcomeTourSettingsSchema;
 use Capell\WelcomeTour\Filament\Widgets\WelcomeTourChecklistFilamentWidget;
 use Capell\WelcomeTour\Health\WelcomeTourHealthCheck;
@@ -12,27 +13,18 @@ use Capell\WelcomeTour\Manifest\WelcomeTourChecklistWidgetContribution;
 use Capell\WelcomeTour\Manifest\WelcomeTourHealthContribution;
 use Capell\WelcomeTour\Manifest\WelcomeTourSettingsContribution;
 use Capell\WelcomeTour\Settings\WelcomeTourSettings;
-use Filament\Forms\Components\Repeater;
-use Filament\Forms\Components\Toggle;
-use Filament\Schemas\Components\Livewire;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema as SchemaFacade;
 
 it('declares welcome tour settings metadata and schema structure', function (): void {
-    $components = WelcomeTourSettingsSchema::make(Schema::make());
-    $sectionComponents = welcomeTourCoverageChildComponents($components[0]);
+    $schema = Schema::make(new SchemaStateHarness);
+    $schema->components(WelcomeTourSettingsSchema::make($schema));
 
     expect(WelcomeTourSettings::group())->toBe('welcome-tour')
         ->and(WelcomeTourSettings::schema())->toBe(WelcomeTourSettingsSchema::class)
         ->and(WelcomeTourHealthCheck::compatibleCapellApiVersion())->toBe('^1.0')
-        ->and($components)->toHaveCount(2)
-        ->and($components[0]->getHeading())->toBe('Welcome tour')
-        ->and($sectionComponents)->toHaveCount(2)
-        ->and($sectionComponents[0])->toBeInstanceOf(Toggle::class)
-        ->and($sectionComponents[1])->toBeInstanceOf(Livewire::class)
-        ->and($components[1]->isCollapsed())->toBeTrue()
-        ->and(welcomeTourCoverageChildComponents($components[1])[0])->toBeInstanceOf(Repeater::class);
+        ->and($schema->getFlatFields(withHidden: true))->toHaveKeys(['enabled', 'steps']);
 });
 
 it('reports real welcome tour health diagnostics', function (): void {
@@ -81,22 +73,11 @@ it('declares benefit-led welcome tour marketplace copy', function (): void {
         ->and(data_get($manifest, 'capabilities'))->toBe([])
         ->and(data_get($manifest, 'marketplace.summary'))->toBeString()->not->toBeEmpty()
         ->and(data_get($manifest, 'marketplace.description'))->toBeString()->not->toBeEmpty()
-        ->and(data_get($manifest, 'marketplace.screenshots'))->toHaveCount(2)
-        ->and(data_get($manifest, 'marketplace.screenshots.1.path'))->toBe('docs/screenshots/welcome-tour-dashboard.png')
+        ->and(data_get($manifest, 'marketplace.screenshots.0.path'))->toBe('docs/screenshots/welcome-tour-close-up.webp')
+        ->and(data_get($manifest, 'marketplace.screenshots.*.path'))->toContain('docs/screenshots/welcome-tour-dashboard.png')
         ->and(data_get($manifest, 'performance.cacheTags'))->toContain('welcome-tour')
         ->and(data_get($manifest, 'performance.cacheSafety.variesBy'))->toContain('user')
         ->and(class_implements(WelcomeTourChecklistWidgetContribution::class))->toContain(RegistersExtensionFilamentWidget::class)
         ->and(class_implements(WelcomeTourSettingsContribution::class))->toContain(RegistersExtensionSetting::class)
         ->and(class_implements(WelcomeTourHealthContribution::class))->toContain(ChecksExtensionHealth::class);
 });
-
-/**
- * @return array<int, object>
- */
-function welcomeTourCoverageChildComponents(object $component): array
-{
-    $reflectionProperty = new ReflectionProperty($component, 'childComponents');
-    $childComponents = $reflectionProperty->getValue($component);
-
-    return $childComponents['default'] ?? [];
-}

@@ -48,6 +48,7 @@ A contextual registry and focused Actions keep checklist composition separate fr
 - Capell admin dashboard with the Welcome Tour onboarding checklist with admin sidebar menu open (admin).
 - Welcome Tour grouped developer authoring and destination validation (admin).
 - Welcome tour advancing between onboarding steps (admin).
+- Close-up of one step of the tour (admin).
 
 ## Install Impact
 

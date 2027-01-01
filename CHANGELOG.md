@@ -4,6 +4,10 @@ All notable changes to `capell-app/welcome-tour` will be documented in this file
 
 ## Unreleased
 
+- Saving somebody's account leaves their tour as it is unless you move the switch. Before, a tour they had postponed ended, and people who look after one site could not save the account.
+- Switching the tour off in the settings also takes the **Getting started** list and the menu item away, for everyone.
+- `WelcomeTourCompleted` is sent when somebody finishes the last chapter.
+- When a part of the tour is not on the page, the message says so in plain words.
 - Getting started stands first on the dashboard until its steps are done or you hide it. It shows only to people who can do at least one of its steps, so an Author sees "Create your first page" and nothing about themes or extensions. This needs a Capell Core that puts the list first; with an earlier one it stays under **Add widget**.
 - "Create your first page" is done when you have created a page yourself. It was ticked from the start, because the installer creates pages.
 - "Take the tour" leaves the dashboard menu while there are no steps. Before, it only loaded the dashboard again.

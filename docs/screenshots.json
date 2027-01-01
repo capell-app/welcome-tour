@@ -477,6 +477,56 @@
             "fixtureKind": "illustrative-workflow",
             "notes": "Committed animation of the tour advancing between steps. The screenshot runner does not capture animations, so it is a static file and is recorded as a manifest exclusion in docs/screenshot-receipt-baseline.json.",
             "useCase": "An administrator previews how the tour moves between onboarding steps."
+        },
+        {
+            "id": "welcome-tour-close-up",
+            "sameCaptureAs": "welcome-tour-overlay",
+            "title": "Close-up of one step of the tour.",
+            "package": "welcome-tour",
+            "surface": "admin",
+            "targetType": "admin-surface",
+            "target": "/screenshot-fixtures/welcome-tour/overlay",
+            "url": "/screenshot-fixtures/welcome-tour/overlay",
+            "required": true,
+            "fixtureKind": "installed-app-disposable-seed",
+            "user": "admin",
+            "waitFor": ".driver-popover",
+            "beforeWait": [
+                {
+                    "type": "waitFor",
+                    "selector": ".fi-header-heading"
+                }
+            ],
+            "requiredViewport": {
+                "width": 640,
+                "height": 900
+            },
+            "colorSchemes": ["light"],
+            "closeUp": {
+                "selector": ".driver-popover",
+                "width": 640,
+                "height": 400,
+                "frame": {
+                    "ground": "mint",
+                    "focus": {
+                        "x": 10,
+                        "y": 122,
+                        "width": 630,
+                        "height": 154
+                    },
+                    "part": {
+                        "x": 0,
+                        "y": 44,
+                        "width": 640,
+                        "height": 234
+                    },
+                    "zoom": 1.03,
+                    "quiet": 0
+                }
+            },
+            "useCase": "Someone choosing an extension sees one step of the tour, large enough to read on a phone.",
+            "notes": "Leads the Marketplace gallery. The frame's part and focus are CSS pixels of the capture: look at the picture after a change to the screen.",
+            "screenshotPath": "packages/welcome-tour/docs/screenshots/welcome-tour-close-up.webp"
         }
     ]
 }

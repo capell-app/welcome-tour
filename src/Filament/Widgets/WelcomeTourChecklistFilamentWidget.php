@@ -11,6 +11,7 @@ use Capell\Core\Contracts\Extensions\RegistersExtensionFilamentWidget;
 use Capell\Core\Support\TableName;
 use Capell\WelcomeTour\Actions\BuildWelcomeTourChecklistAction;
 use Capell\WelcomeTour\Actions\BuildWelcomeTourSummaryAction;
+use Capell\WelcomeTour\Actions\ResolveWelcomeTourEnabledAction;
 use Capell\WelcomeTour\Actions\Users\CanShowWelcomeTourAction;
 use Capell\WelcomeTour\Actions\Users\GetUserWelcomeTourStateAction;
 use Capell\WelcomeTour\Actions\Users\RestartWelcomeTourProgressAction;
@@ -191,7 +192,9 @@ final class WelcomeTourChecklistFilamentWidget extends Widget implements CapellF
     /** The extension is on and the person holds a role the list is for. */
     private static function mayUse(): bool
     {
-        return config('capell-welcome-tour.enabled', true) === true && self::canViewCheck();
+        return config('capell-welcome-tour.enabled', true) === true
+            && ResolveWelcomeTourEnabledAction::run()
+            && self::canViewCheck();
     }
 
     /** The person has not hidden the list, or has asked for the tour again since. */

@@ -69,10 +69,6 @@ beforeEach(function (): void {
     resolve(ContextualWelcomeTourRegistry::class)->clear();
 });
 
-it('registers its package view namespace', function (): void {
-    expect(view()->make('capell-welcome-tour::livewire.welcome-tour-orchestrator'))->toBeInstanceOf(View::class);
-});
-
 it('puts Restart tour in the dashboard More actions menu with a stable tour target', function (): void {
     Site::factory()->createOne();
     CapellAdmin::registerWelcomeTourStep('one', 'One', 'Copy', chapter: 'one', route: '/admin');
@@ -100,21 +96,6 @@ it('offers no tour on the dashboard while there are no steps to show', function 
     Livewire::test(CapellDashboard::class)->assertActionDoesNotExist('restartWelcomeTour');
 });
 
-it('cleans up keyboard dismissal listeners during Livewire navigation', function (): void {
-    $html = view('capell-welcome-tour::livewire.welcome-tour-orchestrator', [
-        'autoStart' => false,
-        'tourIdToOpen' => null,
-        'currentChapterKey' => null,
-        'currentTargetSelector' => null,
-    ])->render();
-
-    expect($html)
-        ->toContain('AbortController')
-        ->toContain('livewire:navigating')
-        ->toContain("event.key === 'Escape'")
-        ->toContain("document.body.classList.contains('driver-active')");
-});
-
 it('keeps tour next and done buttons legible when the upstream background utility misses', function (): void {
     $html = view('capell-welcome-tour::livewire.welcome-tour-orchestrator', [
         'autoStart' => false,
@@ -130,41 +111,6 @@ it('keeps tour next and done buttons legible when the upstream background utilit
         ->toContain('.driver-popover .driver-popover-next-btn:focus-visible {')
         ->toContain('background-color: var(--primary-900, #1e40af) !important;')
         ->not->toContain('--c-600: var(--primary-600) !important;');
-});
-
-it('waits for the requested filament tour registry entry before automatically opening the dashboard tour', function (): void {
-    $html = view('capell-welcome-tour::livewire.welcome-tour-orchestrator', [
-        'autoStart' => true,
-        'tourIdToOpen' => 'capell_admin_welcome.dashboard',
-        'currentChapterKey' => null,
-        'currentTargetSelector' => null,
-    ])->render();
-
-    expect($html)
-        ->toContain("Livewire.on('filament-tour::loaded-elements'")
-        ->toContain('({ tours = [] })')
-        ->toContain('tours.some((tour) => tour.id === `tour_${tourIdToOpen}`)')
-        ->toContain("Livewire.dispatch('filament-tour::load-elements'")
-        ->toContain("queueMicrotask(() => Livewire.dispatch('filament-tour::open-tour'")
-        ->toContain("Livewire.dispatch('filament-tour::open-tour'")
-        ->toContain('capell_admin_welcome.dashboard')
-        ->toContain('stopWaitingForTourElements()')
-        ->not->toContain('setTimeout(');
-});
-
-it('reports an unavailable target without completing its chapter', function (): void {
-    $html = view('capell-welcome-tour::livewire.welcome-tour-orchestrator', [
-        'autoStart' => false,
-        'tourIdToOpen' => null,
-        'currentChapterKey' => 'sites',
-        'currentTargetSelector' => '[data-tour-id="welcome-tour-sites"]',
-    ])->render();
-
-    expect($html)
-        ->toContain('document.querySelector(selector)')
-        ->toContain('capell-welcome-tour::target-unavailable')
-        ->not->toContain('capell-welcome-tour::complete-chapter')
-        ->toContain('welcome-tour-sites');
 });
 
 it('uses the package dashboard page and registers the filament tour plugin', function (): void {

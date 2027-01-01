@@ -168,6 +168,11 @@
         ],
         "screenshots": [
             {
+                "path": "docs/screenshots/welcome-tour-close-up.webp",
+                "alt": "First step of the welcome tour, with the Dashboard heading lit up and a Done button.",
+                "caption": "New colleagues are shown round the admin one step at a time."
+            },
+            {
                 "path": "docs/assets/marketplace/extension-card.jpg",
                 "alt": "Marketplace card for Welcome Tour with a line about introducing sites and pages, and the steps Step, Guide and Resume",
                 "caption": "Welcome Tour appears on the Marketplace with this card."

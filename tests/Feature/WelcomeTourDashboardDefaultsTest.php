@@ -20,6 +20,7 @@ use Capell\Tests\Fixtures\Models\User;
 use Capell\WelcomeTour\Actions\BuildWelcomeTourChecklistAction;
 use Capell\WelcomeTour\Filament\Pages\WelcomeTourDashboard;
 use Capell\WelcomeTour\Filament\Widgets\WelcomeTourChecklistFilamentWidget;
+use Capell\WelcomeTour\Settings\WelcomeTourSettings;
 use Livewire\Livewire;
 
 /** @return list<string> the widgets ticked in Edit dashboard on the page: what that dashboard is made of */
@@ -95,6 +96,19 @@ it('stays away once an Author hides it', function (): void {
 it('has nothing for someone who can do none of the steps', function (): void {
     signInNewAuthorOnLiveSite();
     config()->set('capell-welcome-tour.checklist', []);
+
+    expect(WelcomeTourChecklistFilamentWidget::canView())->toBeFalse();
+});
+
+/** Bug caught: the owner switched the welcome tour off and everyone still got its list on the dashboard. */
+it('goes from the dashboard when the owner switches the welcome tour off', function (): void {
+    signInNewAuthorOnLiveSite();
+
+    expect(WelcomeTourChecklistFilamentWidget::canView())->toBeTrue();
+
+    $settings = WelcomeTourSettings::instance();
+    $settings->enabled = false;
+    $settings->save();
 
     expect(WelcomeTourChecklistFilamentWidget::canView())->toBeFalse();
 });

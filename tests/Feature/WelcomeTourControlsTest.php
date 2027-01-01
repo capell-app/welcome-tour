@@ -162,3 +162,29 @@ it('starts the tour from the welcome notification even after it was dismissed', 
     expect(CanShowWelcomeTourAction::run($user))->toBeTrue()
         ->and(session()->get('capell_welcome_tour.active'))->toBeTrue();
 });
+
+/** Bug caught: changing only a colleague's name ended a tour they had asked to be reminded of. */
+it('leaves a postponed tour postponed when the account is saved for another reason', function (): void {
+    $colleague = User::factory()->create();
+    SnoozeUserWelcomeTourAction::run($colleague);
+
+    $data = (new WelcomeTourUserResourceBridge)->mutateDataBeforeSave($colleague, ['name' => 'New name', 'welcome_tour_enabled' => false]);
+
+    expect($data)->toBe(['name' => 'New name'])
+        ->and(CanShowWelcomeTourAction::run($colleague->refresh()))->toBeFalse();
+
+    $this->travel(25)->hours();
+
+    expect(CanShowWelcomeTourAction::run($colleague->refresh()))->toBeTrue();
+});
+
+/** Bug caught: someone who looks after one site could not save a colleague's account at all. */
+it('lets someone without global access save a colleague without touching their tour', function (): void {
+    $colleague = User::factory()->create();
+    $this->actingAs(User::factory()->create());
+
+    $data = (new WelcomeTourUserResourceBridge)->mutateDataBeforeSave($colleague, ['name' => 'New name', 'welcome_tour_enabled' => true]);
+
+    expect($data)->toBe(['name' => 'New name'])
+        ->and(CanShowWelcomeTourAction::run($colleague->refresh()))->toBeTrue();
+});
